@@ -8,14 +8,15 @@ const Tabs = createBottomTabNavigator();
 export default function NavigationTabs() {
     return (
         <Tabs.Navigator
-            screenOptions={({ route }) => ({
+            screenOptions={{
                 tabBarActiveTintColor: '#e8612c',
                 tabBarInactiveTintColor: 'gray',
-            })}>
+            }}>
             <Tabs.Screen
                 name="Menú"
                 component={HomeScreen}
                 options={{
+                    headerShown: false,
                     tabBarIcon: ({ color, size }) => (
                         <AntDesign name="home" size={size} color={color} />
                     )
