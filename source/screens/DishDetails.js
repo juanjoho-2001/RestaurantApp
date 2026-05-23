@@ -26,7 +26,7 @@ export default function DishDetails({ route, navigation }) {
             }
 
             await AsyncStorage.setItem('cart', JSON.stringify(cart));
-            Alert.alert("✅ Agregado", `${dish.strMeal} fue agregado al carrito`);
+            Alert.alert("✅ Agregada", `${dish.strMeal} fue agregada a tu orden`);
 
         } catch (error) {
             console.log("Error", error);
@@ -85,7 +85,7 @@ export default function DishDetails({ route, navigation }) {
                     </TouchableOpacity>
 
                     <TouchableOpacity style={styles.addButton} onPress={addToCart}>
-                        <Text style={styles.buttonText}>🛒 Agregar</Text>
+                        <Text style={styles.buttonText}>🍽️ Ordenar</Text>
                     </TouchableOpacity>
                 </View>
 
