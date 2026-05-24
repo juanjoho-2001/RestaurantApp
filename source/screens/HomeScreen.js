@@ -1,8 +1,5 @@
 import React, { useState } from "react";
-import {
-    ActivityIndicator, FlatList, View, SafeAreaView,
-    Text, TouchableOpacity, Image, StyleSheet, ScrollView
-} from "react-native";
+import {ActivityIndicator, FlatList, View, SafeAreaView, Text, TouchableOpacity, Image, StyleSheet, ScrollView} from "react-native";
 
 const localDishes = [
     {
@@ -12,7 +9,7 @@ const localDishes = [
         strArea: "México",
         strMealThumb: "https://images.unsplash.com/photo-1565299585323-38d6b0865b47?w=500&q=80",
         price: 85,
-        description: "Tacos de birria de res con consomé, cebolla, cilantro y limón.",
+        description: "Beef birria tacos served with consommé, onion, cilantro and lime.",
         isLocal: true,
     },
     {
@@ -22,7 +19,7 @@ const localDishes = [
         strArea: "Italia",
         strMealThumb: "https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=500&q=80",
         price: 120,
-        description: "Pizza clásica con salsa de tomate, mozzarella y albahaca fresca.",
+        description: "Classic pizza with tomato sauce, fresh mozzarella and basil.",
         isLocal: true,
     },
     {
@@ -32,7 +29,7 @@ const localDishes = [
         strArea: "México",
         strMealThumb: "https://images.unsplash.com/photo-1534352956036-cd81e27dd615?w=500&q=80",
         price: 75,
-        description: "Enchiladas bañadas en salsa verde con pollo, crema y queso.",
+        description: "Enchiladas smothered in green salsa with chicken, sour cream and cheese.",
         isLocal: true,
     },
     {
@@ -42,7 +39,7 @@ const localDishes = [
         strArea: "USA",
         strMealThumb: "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80",
         price: 95,
-        description: "Hamburguesa de res con lechuga, tomate, queso cheddar y aderezo especial.",
+        description: "Beef burger with lettuce, tomato, cheddar cheese and special house sauce.",
         isLocal: true,
     },
     {
@@ -52,7 +49,7 @@ const localDishes = [
         strArea: "Japón",
         strMealThumb: "https://images.unsplash.com/photo-1553621042-f6e147245754?w=500&q=80",
         price: 150,
-        description: "Roll de salmón, atún y camarón con aguacate y salsa de soya.",
+        description: "Mixed roll with salmon, tuna and shrimp, topped with avocado and soy sauce.",
         isLocal: true,
     },
     {
@@ -62,7 +59,7 @@ const localDishes = [
         strArea: "Italia",
         strMealThumb: "https://images.unsplash.com/photo-1555949258-eb67b1ef0ceb?w=500&q=80",
         price: 110,
-        description: "Fettuccine con salsa cremosa alfredo, pollo a la plancha y parmesano.",
+        description: "Fettuccine in creamy Alfredo sauce with grilled chicken and parmesan.",
         isLocal: true,
     },
     {
@@ -72,7 +69,7 @@ const localDishes = [
         strArea: "Italia",
         strMealThumb: "https://images.unsplash.com/photo-1622973536968-3ead9e780960?w=500&q=80",
         price: 105,
-        description: "Espagueti con salsa boloñesa de carne molida, tomate y hierbas italianas.",
+        description: "Spaghetti with ground beef Bolognese sauce, tomato and Italian herbs.",
         isLocal: true,
     },
     {
@@ -82,7 +79,7 @@ const localDishes = [
         strArea: "USA",
         strMealThumb: "https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=500&q=80",
         price: 90,
-        description: "Alitas de pollo bañadas en salsa BBQ ahumada, acompañadas de papas.",
+        description: "Chicken wings tossed in smoky BBQ sauce, served with fries.",
         isLocal: true,
     },
     {
@@ -92,7 +89,7 @@ const localDishes = [
         strArea: "México",
         strMealThumb: "https://images.unsplash.com/photo-1546793665-c74683f339c1?w=500&q=80",
         price: 70,
-        description: "Lechuga romana con aderezo césar, crutones, parmesano y pollo.",
+        description: "Romaine lettuce with Caesar dressing, croutons, parmesan and grilled chicken.",
         isLocal: true,
     },
     {
@@ -102,18 +99,18 @@ const localDishes = [
         strArea: "USA",
         strMealThumb: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=500&q=80",
         price: 65,
-        description: "Brownie de chocolate caliente con bola de helado de vainilla y cajeta.",
+        description: "Warm chocolate brownie topped with a scoop of vanilla ice cream and caramel.",
         isLocal: true,
     },
 ];
 
-const CATEGORIES = ["Todas", "Beef", "Chicken", "Seafood", "Vegetarian", "Dessert", "Pasta", "Pizzas"];
+const CATEGORIES = ["All", "Beef", "Chicken", "Seafood", "Vegetarian", "Dessert", "Pasta", "Pizzas"];
 
 export default function HomeScreen({ navigation }) {
     const [dishes, setDishes] = useState([]);
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
-    const [selectedCategory, setSelectedCategory] = useState("Todas");
+    const [selectedCategory, setSelectedCategory] = useState("All");
 
     React.useEffect(() => {
         getDishes();
@@ -124,7 +121,7 @@ export default function HomeScreen({ navigation }) {
 
         fetch(URL)
             .then((res) => {
-                if (!res.ok) throw new Error("Error al conectar con el servidor");
+                if (!res.ok) throw new Error("Error connecting to the server");
                 return res.json();
             })
             .then((data) => {
@@ -143,7 +140,7 @@ export default function HomeScreen({ navigation }) {
     };
 
     const filteredDishes =
-        selectedCategory === "Todas"
+        selectedCategory === "All"
             ? dishes
             : dishes.filter((d) => d.strCategory === selectedCategory);
 
@@ -153,7 +150,7 @@ export default function HomeScreen({ navigation }) {
             {/* Header con categorías adentro */}
             <View style={styles.headerBar}>
                 <Text style={styles.headerTitle}>🍽️ RestaurantApp</Text>
-                <Text style={styles.headerSub}>¿Qué se te antoja hoy?</Text>
+                <Text style={styles.headerSub}>¿What would you like to eat today?</Text>
 
                 <ScrollView
                     horizontal
@@ -212,7 +209,7 @@ export default function HomeScreen({ navigation }) {
                                     $ {item.price} MXN
                                 </Text>
                                 {item.isLocal && (
-                                    <Text style={styles.localBadge}>🏠 Especialidad de la casa</Text>
+                                    <Text style={styles.localBadge}>🏠 House Special</Text>
                                 )}
                             </View>
                         </TouchableOpacity>

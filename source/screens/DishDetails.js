@@ -1,8 +1,5 @@
 import React, { useState } from "react";
-import {
-    SafeAreaView, View, Text, Image, TouchableOpacity,
-    StyleSheet, ScrollView, Alert
-} from "react-native";
+import { SafeAreaView, View, Text, Image, TouchableOpacity, StyleSheet, ScrollView, Alert} from "react-native";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 
 export default function DishDetails({ route, navigation }) {
@@ -10,7 +7,10 @@ export default function DishDetails({ route, navigation }) {
 
     const addToCart = async () => {
         try {
-            const data = await AsyncStorage.getItem('cart');
+            const activeUserData = await AsyncStorage.getItem('ActiveUser');
+            const activeUser     = activeUserData ? JSON.parse(activeUserData) : null;
+            const cartKey        = activeUser ? `cart_${activeUser.email}` : 'cart';
+            const data           = await AsyncStorage.getItem(cartKey);
             let cart = data ? JSON.parse(data) : [];
 
             const exist = cart.find(item => item.idMeal === dish.idMeal);
@@ -25,8 +25,8 @@ export default function DishDetails({ route, navigation }) {
                 cart.push({ ...dish, qty: 1 });
             }
 
-            await AsyncStorage.setItem('cart', JSON.stringify(cart));
-            Alert.alert("✅ Agregada", `${dish.strMeal} fue agregada a tu orden`);
+            await AsyncStorage.setItem(cartKey, JSON.stringify(cart));
+            Alert.alert("✅ Added", `${dish.strMeal} was added to your order`);
 
         } catch (error) {
             console.log("Error", error);
@@ -43,7 +43,7 @@ export default function DishDetails({ route, navigation }) {
                 {/* Badge local */}
                 {dish.isLocal && (
                     <View style={styles.localBadgeContainer}>
-                        <Text style={styles.localBadge}>🏠 Especialidad de la casa</Text>
+                        <Text style={styles.localBadge}>🏠 House Special</Text>
                     </View>
                 )}
 
@@ -52,12 +52,12 @@ export default function DishDetails({ route, navigation }) {
                     <Text style={styles.title}>{dish.strMeal}</Text>
 
                     <View style={styles.row}>
-                        <Text style={styles.label}>Categoría:</Text>
+                        <Text style={styles.label}>Category:</Text>
                         <Text style={styles.value}>{dish.strCategory}</Text>
                     </View>
 
                     <View style={styles.row}>
-                        <Text style={styles.label}>Origen:</Text>
+                        <Text style={styles.label}>Origin  :</Text>
                         <Text style={styles.value}>{dish.strArea}</Text>
                     </View>
 
@@ -65,12 +65,12 @@ export default function DishDetails({ route, navigation }) {
 
                     {dish.description ? (
                         <>
-                            <Text style={styles.sectionTitle}>Preparación</Text>
+                            <Text style={styles.sectionTitle}>Preparation</Text>
                             <Text style={styles.description}>{dish.description}</Text>
                         </>
                     ) : dish.strInstructions ? (
                         <>
-                            <Text style={styles.sectionTitle}>Preparación</Text>
+                            <Text style={styles.sectionTitle}>Preparation</Text>
                             <Text style={styles.description}>
                                 {dish.strInstructions}
                             </Text>
@@ -81,11 +81,11 @@ export default function DishDetails({ route, navigation }) {
                 {/* Botones */}
                 <View style={styles.buttonContainer}>
                     <TouchableOpacity style={styles.backButton} onPress={() => navigation.goBack()}>
-                        <Text style={styles.buttonText}>← Regresar</Text>
+                        <Text style={styles.buttonText}>← Go Back  </Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity style={styles.addButton} onPress={addToCart}>
-                        <Text style={styles.buttonText}>🍽️ Ordenar</Text>
+                        <Text style={styles.buttonText}>🍽️ Order Now</Text>
                     </TouchableOpacity>
                 </View>
 

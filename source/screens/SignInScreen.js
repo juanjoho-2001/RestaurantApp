@@ -1,7 +1,7 @@
 import { useNavigation } from "@react-navigation/native";
 import React, { useState } from "react";
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { View, SafeAreaView, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
+import { View, SafeAreaView, Text, TextInput, TouchableOpacity, StyleSheet, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 
 export default function SignInScreen({ route }) {
     const [user, setUser]         = useState('');
@@ -24,7 +24,7 @@ export default function SignInScreen({ route }) {
         setErrorMsg('');
 
         if (!user.trim() || !email.trim() || !password.trim()) {
-            setErrorMsg('Todos los campos son obligatorios.');
+            setErrorMsg('All fields are required.');
             return;
         }
 
@@ -33,7 +33,7 @@ export default function SignInScreen({ route }) {
         );
 
         if (exists) {
-            setErrorMsg('Ya existe una cuenta con ese correo.');
+            setErrorMsg('A user with that email already exists.');
             return;
         }
 
@@ -44,7 +44,7 @@ export default function SignInScreen({ route }) {
             await AsyncStorage.setItem('userList', JSON.stringify(users));
             navigation.replace('Login', { userList: users });
         } catch (error) {
-            console.error('Error, no se pudo crear la cuenta', error);
+            console.error('Error creating user', error);
         }
     };
 
@@ -53,48 +53,58 @@ export default function SignInScreen({ route }) {
             <View style={styles.header}>
                 <Text style={styles.logo}>🍽️</Text>
                 <Text style={styles.appName}>RestaurantApp</Text>
-                <Text style={styles.subtitle}>Crea tu cuenta</Text>
+                <Text style={styles.subtitle}>Create your account</Text>
             </View>
 
-            <View style={styles.form}>
-                <Text style={styles.label}>Nombre completo</Text>
-                <TextInput
-                    style={styles.textInput}
-                    placeholder="Tu nombre"
-                    onChangeText={(v) => { setUser(v); setErrorMsg(''); }}
-                />
+            <KeyboardAvoidingView
+                style={{ flex: 1 }}
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            >
+                <ScrollView
+                    contentContainerStyle={{ flexGrow: 1 }}
+                    keyboardShouldPersistTaps="handled"
+                >
+                    <View style={styles.form}>
+                        <Text style={styles.label}>Full Name</Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="Your name"
+                            onChangeText={(v) => { setUser(v); setErrorMsg(''); }}
+                        />
 
-                <Text style={styles.label}>Correo electrónico</Text>
-                <TextInput
-                    style={styles.textInput}
-                    keyboardType='email-address'
-                    placeholder="tucorreo@ejemplo.com"
-                    autoCapitalize="none"
-                    onChangeText={(v) => { setEmail(v); setErrorMsg(''); }}
-                />
+                        <Text style={styles.label}>Email</Text>
+                        <TextInput
+                            style={styles.textInput}
+                            keyboardType='email-address'
+                            placeholder="you@example.com"
+                            autoCapitalize="none"
+                            onChangeText={(v) => { setEmail(v); setErrorMsg(''); }}
+                        />
 
-                <Text style={styles.label}>Contraseña</Text>
-                <TextInput
-                    style={styles.textInput}
-                    placeholder="Mínimo 6 caracteres"
-                    secureTextEntry={true}
-                    onChangeText={(v) => { setPassword(v); setErrorMsg(''); }}
-                />
+                        <Text style={styles.label}>Password</Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="Minimum 6 characters"
+                            secureTextEntry={true}
+                            onChangeText={(v) => { setPassword(v); setErrorMsg(''); }}
+                        />
 
-                {errorMsg !== '' && (
-                    <Text style={styles.errorText}>{errorMsg}</Text>
-                )}
+                        {errorMsg !== '' && (
+                            <Text style={styles.errorText}>{errorMsg}</Text>
+                        )}
 
-                <TouchableOpacity style={styles.button} onPress={createUser}>
-                    <Text style={styles.buttonText}>Crear cuenta</Text>
-                </TouchableOpacity>
+                        <TouchableOpacity style={styles.button} onPress={createUser}>
+                            <Text style={styles.buttonText}>Create Account</Text>
+                        </TouchableOpacity>
 
-                <View style={styles.divider} />
+                        <View style={styles.divider} />
 
-                <TouchableOpacity onPress={() => navigation.replace('Login', { userList })}>
-                    <Text style={styles.backText}>¿Ya tienes cuenta? Inicia sesión</Text>
-                </TouchableOpacity>
-            </View>
+                        <TouchableOpacity onPress={() => navigation.replace('Login', { userList })}>
+                            <Text style={styles.backText}>Already have an account? Sign in</Text>
+                        </TouchableOpacity>
+                    </View>
+                </ScrollView>
+            </KeyboardAvoidingView>
         </SafeAreaView>
     );
 }
@@ -131,6 +141,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         paddingHorizontal: 30,
+        paddingVertical: 30,
     },
     label: {
         alignSelf: 'flex-start',
@@ -148,6 +159,7 @@ const styles = StyleSheet.create({
         padding: 12,
         marginBottom: 16,
         fontSize: 15,
+        color: '#000',
     },
     button: {
         backgroundColor: '#e8612c',

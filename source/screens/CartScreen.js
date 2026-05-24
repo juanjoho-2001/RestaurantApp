@@ -1,15 +1,12 @@
 import React, { useState, useCallback } from "react";
-import {
-    View, Text, FlatList, TouchableOpacity,
-    StyleSheet, SafeAreaView, Image, Alert
-} from "react-native";
+import {View, Text, FlatList, TouchableOpacity, StyleSheet, SafeAreaView, Image, Alert,} from "react-native";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useFocusEffect, useNavigation } from '@react-navigation/native';
 
 export default function CartScreen() {
 
     const [cart, setCart] = useState([]);
-    const navigation = useNavigation();
+    const navigation      = useNavigation();
 
     useFocusEffect(
         useCallback(() => {
@@ -17,9 +14,16 @@ export default function CartScreen() {
         }, [])
     );
 
+    const getCartKey = async () => {
+        const activeUserData = await AsyncStorage.getItem('ActiveUser');
+        const activeUser     = activeUserData ? JSON.parse(activeUserData) : null;
+        return activeUser ? `cart_${activeUser.email}` : 'cart';
+    };
+
     const loadCart = async () => {
         try {
-            const data = await AsyncStorage.getItem('cart');
+            const cartKey = await getCartKey();
+            const data    = await AsyncStorage.getItem(cartKey);
             if (data) {
                 setCart(JSON.parse(data));
             } else {
@@ -31,8 +35,9 @@ export default function CartScreen() {
     };
 
     const saveCart = async (updatedCart) => {
+        const cartKey = await getCartKey();
         setCart(updatedCart);
-        await AsyncStorage.setItem('cart', JSON.stringify(updatedCart));
+        await AsyncStorage.setItem(cartKey, JSON.stringify(updatedCart));
     };
 
     const increaseQty = (idMeal) => {
@@ -64,6 +69,11 @@ export default function CartScreen() {
         if (cart.length === 0) return;
 
         try {
+            const activeUserData = await AsyncStorage.getItem('ActiveUser');
+            const activeUser     = activeUserData ? JSON.parse(activeUserData) : null;
+            const orderKey       = activeUser ? `orders_${activeUser.email}` : 'orders';
+            const cartKey        = await getCartKey();
+
             const newOrder = {
                 id: Date.now(),
                 items: cart,
@@ -73,18 +83,21 @@ export default function CartScreen() {
                 status: "En preparación 🍳",
             };
 
-            const existingOrders = await AsyncStorage.getItem('orders');
-            const orders = existingOrders ? JSON.parse(existingOrders) : [];
+            const existingOrders = await AsyncStorage.getItem(orderKey);
+            const orders         = existingOrders ? JSON.parse(existingOrders) : [];
             orders.push(newOrder);
 
-            await AsyncStorage.setItem('orders', JSON.stringify(orders));
-            await AsyncStorage.removeItem('cart');
+            await AsyncStorage.setItem(orderKey, JSON.stringify(orders));
+            await AsyncStorage.removeItem(cartKey);
             setCart([]);
 
             Alert.alert(
-                "✅ Orden confirmada",
-                "Tu orden está en preparación. ¡Buen provecho!",
-                [{ text: "Ver mis órdenes", onPress: () => navigation.navigate('Órdenes') }]
+                "✅ Order confirmed",
+                "Your order is being prepared. Enjoy your meal!",
+                [{
+                    text: "View my orders",
+                    onPress: () => navigation.navigate('HomeScreen', { screen: 'Pedidos' })
+                }]
             );
 
         } catch (error) {
@@ -96,14 +109,14 @@ export default function CartScreen() {
         <SafeAreaView style={styles.container}>
 
             <View style={styles.headerBar}>
-                <Text style={styles.headerTitle}>🍽️ Mi Orden</Text>
+                <Text style={styles.headerTitle}>🍽️ My Order</Text>
             </View>
 
             {cart.length === 0 ? (
                 <View style={styles.emptyContainer}>
                     <Text style={styles.emptyIcon}>🍽️</Text>
-                    <Text style={styles.emptyText}>Tu orden está vacía</Text>
-                    <Text style={styles.emptySubText}>Explora el menú y agrega algo rico</Text>
+                    <Text style={styles.emptyText}>Your order is empty</Text>
+                    <Text style={styles.emptySubText}>Explore the menu and add something delicious</Text>
                 </View>
             ) : (
                 <>
@@ -162,12 +175,13 @@ export default function CartScreen() {
                             onPress={handleOrder}
                         >
                             <Text style={styles.orderButtonText}>
-                                Confirmar orden
+                                Confirm Order
                             </Text>
                         </TouchableOpacity>
                     </View>
                 </>
             )}
+
         </SafeAreaView>
     );
 }
@@ -177,6 +191,8 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: '#f8f1ec',
     },
+
+    // Header
     headerBar: {
         backgroundColor: '#e8612c',
         paddingTop: 40,
@@ -188,6 +204,8 @@ const styles = StyleSheet.create({
         fontWeight: 'bold',
         color: '#fff',
     },
+
+    // Estado vacío
     emptyContainer: {
         flex: 1,
         alignItems: 'center',
@@ -207,6 +225,8 @@ const styles = StyleSheet.create({
         color: '#888',
         marginTop: 6,
     },
+
+    // Card de platillo
     card: {
         flexDirection: 'row',
         backgroundColor: '#fff',
@@ -236,6 +256,8 @@ const styles = StyleSheet.create({
         color: '#e8612c',
         fontWeight: 'bold',
     },
+
+    // Cantidad
     qtyRow: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -266,6 +288,8 @@ const styles = StyleSheet.create({
         fontSize: 13,
         marginLeft: 6,
     },
+
+    // Footer
     footer: {
         backgroundColor: '#fff',
         padding: 16,

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { View, SafeAreaView, Text, TextInput, TouchableOpacity, StyleSheet, Image } from "react-native";
+import { View, SafeAreaView, Text, TextInput, TouchableOpacity, StyleSheet, Image, KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 import { useNavigation } from '@react-navigation/native';
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { BackHandler } from "react-native";
@@ -20,7 +20,7 @@ export default function LoginScreen({ route }) {
                 const savedUsers = await AsyncStorage.getItem('userList');
                 if (savedUsers) setUserList(JSON.parse(savedUsers));
             } catch (error) {
-                console.log('Error cargando usuarios', error);
+                console.log('Error loading users', error);
             }
         };
         loadUserList();
@@ -43,12 +43,12 @@ export default function LoginScreen({ route }) {
         setErrorMsg('');
 
         if (!email.trim() || !password.trim()) {
-            setErrorMsg('Por favor ingresa tu email y contraseña.');
+            setErrorMsg('Please enter your email and password.');
             return;
         }
 
         if (userList.length === 0) {
-            setErrorMsg('No existen usuarios registrados.');
+            setErrorMsg('No users registered.');
             return;
         }
 
@@ -62,55 +62,64 @@ export default function LoginScreen({ route }) {
                 await AsyncStorage.setItem('ActiveUser', JSON.stringify(findUser));
                 navigation.navigate('HomeScreen', { userList });
             } catch (error) {
-                console.log('Error guardando sesión', error);
+                console.log('Error saving session', error);
             }
         } else {
-            setErrorMsg('Email o contraseña incorrectos. Intenta de nuevo.');
+            setErrorMsg('Email or password incorrect. Please try again.');
         }
     };
 
     return (
         <SafeAreaView style={styles.container}>
-            {/* Header del restaurante */}
             <View style={styles.header}>
                 <Text style={styles.logo}>🍽️</Text>
                 <Text style={styles.appName}>RestaurantApp</Text>
-                <Text style={styles.subtitle}>Bienvenido</Text>
+                <Text style={styles.subtitle}>Welcome</Text>
             </View>
+            
+            <KeyboardAvoidingView
+                style={{ flex: 1 }}
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+            >
+                <ScrollView
+                    contentContainerStyle={{ flexGrow: 1 }}
+                    keyboardShouldPersistTaps="handled"
+                >
+                    <View style={styles.form}>
+                        <Text style={styles.label}>Email</Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="you@example.com"
+                            keyboardType="email-address"
+                            autoCapitalize="none"
+                            onChangeText={(v) => { setEmail(v); setErrorMsg(''); }}
+                        />
 
-            <View style={styles.form}>
-                <Text style={styles.label}>Correo electrónico</Text>
-                <TextInput
-                    style={styles.textInput}
-                    placeholder="tucorreo@ejemplo.com"
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    onChangeText={(v) => { setEmail(v); setErrorMsg(''); }}
-                />
+                        <Text style={styles.label}>Password</Text>
+                        <TextInput
+                            style={styles.textInput}
+                            placeholder="Your password"
+                            secureTextEntry={true}
+                            onChangeText={(v) => { setPassword(v); setErrorMsg(''); }}
+                        />
 
-                <Text style={styles.label}>Contraseña</Text>
-                <TextInput
-                    style={styles.textInput}
-                    placeholder="Tu contraseña"
-                    secureTextEntry={true}
-                    onChangeText={(v) => { setPassword(v); setErrorMsg(''); }}
-                />
+                        {errorMsg !== '' && (
+                            <Text style={styles.errorText}>{errorMsg}</Text>
+                        )}
 
-                {errorMsg !== '' && (
-                    <Text style={styles.errorText}>{errorMsg}</Text>
-                )}
+                        <TouchableOpacity style={styles.button} onPress={login}>
+                            <Text style={styles.buttonText}>Sign In</Text>
+                        </TouchableOpacity>
 
-                <TouchableOpacity style={styles.button} onPress={login}>
-                    <Text style={styles.buttonText}>Iniciar sesión</Text>
-                </TouchableOpacity>
+                        <View style={styles.divider} />
 
-                <View style={styles.divider} />
-
-                <Text style={styles.newUserText}>¿Eres nuevo? Crea tu cuenta</Text>
-                <TouchableOpacity style={styles.secondaryButton} onPress={() => navigation.replace('SignIn', { userList })}>
-                    <Text style={styles.secondaryButtonText}>Registrarse</Text>
-                </TouchableOpacity>
-            </View>
+                        <Text style={styles.newUserText}>New user? Create your account</Text>
+                        <TouchableOpacity style={styles.secondaryButton} onPress={() => navigation.replace('SignIn', { userList })}>
+                            <Text style={styles.secondaryButtonText}>Sign Up</Text>
+                        </TouchableOpacity>
+                    </View>
+                </ScrollView>
+            </KeyboardAvoidingView>
         </SafeAreaView>
     );
 }

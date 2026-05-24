@@ -2,9 +2,11 @@ import React from "react";
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import AntDesign from '@expo/vector-icons/AntDesign';
 import MaterialCommunityIcons from '@expo/vector-icons/MaterialCommunityIcons';
+
 import HomeScreen from "../screens/HomeScreen";
 import CartScreen from "../screens/CartScreen";
 import OrdersScreen from "../screens/OrdersScreen";
+import AccountScreen from "../screens/AccountScreen";
 
 const Tabs = createBottomTabNavigator();
 
@@ -16,7 +18,7 @@ export default function NavigationTabs() {
                 tabBarInactiveTintColor: 'gray',
             }}>
             <Tabs.Screen
-                name="Menú"
+                name="Menu"
                 component={HomeScreen}
                 options={{
                     headerShown: false,
@@ -26,7 +28,7 @@ export default function NavigationTabs() {
                 }}
             />
             <Tabs.Screen
-                name="Orden"
+                name="Order"
                 component={CartScreen}
                 options={{
                     headerShown: false,
@@ -36,7 +38,7 @@ export default function NavigationTabs() {
                 }}
             />
             <Tabs.Screen
-                name="Pedidos"
+                name="Orders"
                 component={OrdersScreen}
                 options={{
                     headerShown: false,
@@ -45,6 +47,17 @@ export default function NavigationTabs() {
                     )
                 }}
             />
+            <Tabs.Screen
+                name="Account"
+                component={AccountScreen}
+                options={{
+                    headerShown: false,
+                    tabBarIcon: ({ color, size }) => (
+                        <AntDesign name="user" size={size} color={color} />
+                    )
+                }}
+            />
         </Tabs.Navigator>
     );
 }
+      
